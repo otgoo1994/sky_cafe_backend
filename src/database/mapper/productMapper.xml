@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="productMapper">
+    <insert id="insertProduct">
+        INSERT INTO t_product
+        ( name
+        , set_id
+        , file
+        , ingredients
+        , price
+        , description
+        , created_date
+        , category_id
+        )
+        VALUES
+        ( #{name}
+        , #{set_id}
+        , #{file}
+        , #{ingredients}
+        , #{price}
+        , #{description}
+        , NOW()
+        , #{category_id}
+        )
+    </insert>
+
+    <insert id="insertSet">
+        INSERT INTO t_set
+        ( name
+        , file
+        , price
+        , description
+        , created_date
+        , category_id
+        )
+        VALUES
+        ( #{name}
+        , #{file}
+        , #{price}
+        , #{description}
+        , NOW()
+        , #{category_id}
+        )
+    </insert>
+
+    <select id="getProduct">
+        SELECT 
+            p.seq,
+            p.name,
+            p.set_id,
+            p.file,
+            p.price,
+            p.ingredients,
+            p.category_id,
+            p.description
+        FROM t_product p
+        WHERE 1=1
+        AND p.set_id IS NOT NULL
+        <if test="seq != null">
+            AND p.seq = #{seq}
+        </if>
+        ORDER BY p.seq
+    </select>
+
+    <select id="getSets">
+        SELECT 
+            p.seq,
+            p.name,
+            p.set_id,
+            p.file,
+            p.price,
+            p.category_id,
+            p.ingredients,
+            p.description,
+            c.seq AS child_seq,
+            c.name AS child_name,
+            c.price AS child_price,
+            c.file AS child_file,
+            c.ingredients AS child_ingredients,
+            c.description AS child_description
+        FROM t_product p
+        LEFT JOIN t_product c 
+            ON c.set_id = p.seq
+        WHERE 1=1
+        AND p.set_id IS NULL
+        <if test="seq != null">
+            AND p.seq = #{seq}
+        </if>
+        ORDER BY p.seq
+    </select>
+
+    <delete id="deleteProduct">
+        DELETE FROM t_product
+        WHERE seq = #{seq}
+    </delete>
+
+</mapper>

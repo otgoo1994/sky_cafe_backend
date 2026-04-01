@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="fileMapper">
+
+    <update id="insert">
+        INSERT INTO t_file (
+            original_file_name,
+            file_name,
+            mime_type,
+            size,
+            file_type,
+            download_url,
+            file_ext,
+            created_date
+        ) VALUES (
+            #{originalFileName},
+            #{fileName},
+            #{mimeType},
+            #{size},
+            #{fileType},
+            #{downloadUrl},
+            #{fileExt},
+            now()
+        ) 
+    </update>
+
+    <select id="getFileById">
+        SELECT *
+        FROM t_file
+        WHERE 1=1
+            AND seq = #{fileId}
+    </select>
+
+    <delete id="deleteFile">
+        DELETE FROM t_file
+        WHERE seq = #{seq}
+    </delete>
+
+</mapper>

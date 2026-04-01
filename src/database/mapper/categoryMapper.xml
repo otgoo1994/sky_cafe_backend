@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="categoryMapper">
+    <insert id="insertCategory">
+        INSERT INTO t_category
+        ( name
+        , created_date
+        )
+        VALUES
+        ( #{name}
+        , NOW()
+        )
+    </insert>
+
+    <select id="getCategory">
+        SELECT 
+            c.seq,
+            c.name,
+            c.created_date
+        FROM t_category c
+        WHERE 1=1
+        <if test="seq != null">
+            AND c.seq = #{seq}
+        </if>
+        ORDER BY c.seq
+    </select>
+
+    <delete id="deleteCategory">
+        DELETE FROM t_category
+        WHERE seq = #{seq}
+    </delete>
+
+</mapper>

@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="branchMapper">
+    <insert id="insertBranch">
+        INSERT INTO t_branches
+        ( name
+        , address
+        , file
+        , first_day_of_work
+        , last_day_of_work
+        , start_work_time
+        , end_work_time
+        , phone
+        , link
+        )
+        VALUES
+        ( #{name}
+        , #{address}
+        , #{file}
+        , #{first_day_of_work}
+        , #{last_day_of_work}
+        , #{start_work_time}
+        , #{end_work_time}
+        , #{phone}
+        , #{link}
+        )
+    </insert>
+
+    <select id="getBranches">
+        SELECT 
+            b.seq,
+            b.name,
+            b.address,
+            b.file,
+            b.first_day_of_work,
+            b.last_day_of_work,
+            b.start_work_time,
+            b.end_work_time,
+            b.phone,
+            b.link
+        FROM t_branches b
+        WHERE 1=1
+        <if test="seq != null">
+            AND b.seq = #{seq}
+        </if>
+        ORDER BY b.seq
+    </select>
+
+    <delete id="deleteBranch">
+        DELETE FROM t_branches
+        WHERE seq = #{seq}
+    </delete>
+
+</mapper>
