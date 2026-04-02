@@ -50,11 +50,33 @@ const addSet = async (requestData) => {
     const connection = requestData.getConnection();
     const queryString = Query(NAMESPACE.PRODUCT, "insertSet", params);
     const [dataSet] = await connection.query(queryString);
-    return dataSet[DB_RESULT.ROW_FIRST];
+    return dataSet.insertId;
   } catch (e) {
     Logger.error(e.stack);
     throw e;
   }
+};
+
+const addConnections = async (requestData) => {
+  let products = requestData.getBodyValue(DB_FIELD_NAME.PRODUCTS);
+
+  if (typeof products === "string") {
+    products = products.split(",").map(Number);
+  }
+
+  if (products.length == 0) {
+    return false;
+  }
+
+  const params = {
+    [DB_FIELD_NAME.SET_ID]: requestData.getBodyValue(DB_FIELD_NAME.SET_ID),
+    [DB_FIELD_NAME.PRODUCTS]: products,
+  };
+
+  const connection = requestData.getConnection();
+  const queryString = Query(NAMESPACE.PRODUCT, "insertConnections", params);
+  const [dataSet] = await connection.query(queryString);
+  return dataSet;
 };
 
 const getProduct = async (requestData) => {
@@ -100,4 +122,5 @@ module.exports = {
   addSet,
   getProduct,
   getSetProducts,
+  addConnections,
 };

@@ -43,6 +43,14 @@
         )
     </insert>
 
+    <insert id="insertConnections">
+        INSERT INTO t_connections
+        (set_id, product_id)
+        VALUES
+        <foreach collection="products" item="productId" separator=",">
+            (#{set_id}, #{productId})
+        </foreach>
+    </insert>
     <select id="getProduct">
         SELECT 
             p.seq,
@@ -55,7 +63,6 @@
             p.description
         FROM t_product p
         WHERE 1=1
-        AND p.set_id IS NOT NULL
         <if test="seq != null">
             AND p.seq = #{seq}
         </if>
@@ -64,29 +71,45 @@
 
     <select id="getSets">
         SELECT 
-            p.seq,
-            p.name,
-            p.set_id,
-            p.file,
-            p.price,
-            p.category_id,
-            p.ingredients,
-            p.description,
-            c.seq AS child_seq,
-            c.name AS child_name,
-            c.price AS child_price,
-            c.file AS child_file,
-            c.ingredients AS child_ingredients,
-            c.description AS child_description
-        FROM t_product p
-        LEFT JOIN t_product c 
-            ON c.set_id = p.seq
+            s.seq,
+            s.name,
+            s.price,
+            s.file,
+            s.category_id,
+            s.description,
+            
+            COALESCE(
+                JSON_ARRAYAGG(
+                    CASE 
+                        WHEN p.seq IS NOT NULL THEN JSON_OBJECT(
+                            'seq', p.seq,
+                            'name', p.name,
+                            'file', p.file,
+                            'price', p.price,
+                            'categoryId', p.category_id,
+                            'ingredients', p.ingredients,
+                            'description', p.description
+                        )
+                    END
+                ),
+                JSON_ARRAY()
+            ) AS items
+
+        FROM t_set s
+
+        LEFT JOIN t_connections tc 
+            ON tc.set_id = s.seq
+
+        LEFT JOIN t_product p 
+            ON p.seq = tc.product_id
+        
         WHERE 1=1
-        AND p.set_id IS NULL
+        
         <if test="seq != null">
-            AND p.seq = #{seq}
+            AND s.seq = #{seq}
         </if>
-        ORDER BY p.seq
+        GROUP BY s.seq
+        ORDER BY s.seq
     </select>
 
     <delete id="deleteProduct">

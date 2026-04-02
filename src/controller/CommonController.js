@@ -117,38 +117,7 @@ const getSetProducts = async (req, res) => {
 
     requestData.setBodyValue(DB_FIELD_NAME.SEQ, req.params.seq);
     const products = await ProductModel.getSetProducts(requestData);
-
-    const map = {};
-
-    products.forEach((r) => {
-      if (!map[r.seq]) {
-        map[r.seq] = {
-          seq: r.seq,
-          name: r.name,
-          set_id: r.set_id,
-          price: r.price,
-          file: r.file,
-          categoryId: r.category_id,
-          ingredients: r.ingredients,
-          description: r.description,
-          items: [],
-        };
-      }
-
-      if (r.child_seq) {
-        map[r.seq].items.push({
-          seq: r.child_seq,
-          name: r.child_name,
-          file: r.child_file,
-          price: r.child_price,
-          categoryId: r.category_id,
-          ingredients: r.child_ingredients,
-          description: r.child_description,
-        });
-      }
-    });
-
-    responseData.setDataValue(RESPONSE_FIELD.DATA, Object.values(map));
+    responseData.setDataValue(RESPONSE_FIELD.DATA, products);
   } catch (e) {
     Logger.error(e.stack);
     await requestData.error();

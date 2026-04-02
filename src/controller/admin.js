@@ -98,7 +98,9 @@ const addSet = async (req, res) => {
       requestData.getBodyValue("file").filename,
     );
 
-    await ProductModel.addSet(requestData);
+    const result = await ProductModel.addSet(requestData);
+    requestData.setBodyValue(DB_FIELD_NAME.SET_ID, result);
+    await ProductModel.addConnections(requestData);
   } catch (e) {
     console.log(e);
 

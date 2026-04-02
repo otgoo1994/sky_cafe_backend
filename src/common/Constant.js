@@ -22,6 +22,7 @@ const DB_FIELD_NAME = {
   LINK: "link",
   TITLE: "title",
   THEME: "theme",
+  PRODUCTS: "products",
 };
 
 const DB_RESULT = {
