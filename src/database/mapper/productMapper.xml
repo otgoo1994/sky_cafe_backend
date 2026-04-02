@@ -77,39 +77,36 @@
             s.file,
             s.category_id,
             s.description,
-            
-            COALESCE(
-                JSON_ARRAYAGG(
-                    CASE 
-                        WHEN p.seq IS NOT NULL THEN JSON_OBJECT(
-                            'seq', p.seq,
-                            'name', p.name,
-                            'file', p.file,
-                            'price', p.price,
-                            'categoryId', p.category_id,
-                            'ingredients', p.ingredients,
-                            'description', p.description
-                        )
-                    END
-                ),
-                JSON_ARRAY()
-            ) AS items
+
+            COALESCE(p.items, JSON_ARRAY()) AS items
 
         FROM t_set s
 
-        LEFT JOIN t_connections tc 
-            ON tc.set_id = s.seq
+        LEFT JOIN (
+            SELECT 
+                tc.set_id,
+                JSON_ARRAYAGG(
+                    JSON_OBJECT(
+                        'seq', p.seq,
+                        'name', p.name,
+                        'file', p.file,
+                        'price', p.price,
+                        'categoryId', p.category_id,
+                        'ingredients', p.ingredients,
+                        'description', p.description
+                    )
+                ) AS items
+            FROM t_connections tc
+            JOIN t_product p ON p.seq = tc.product_id
+            GROUP BY tc.set_id
+        ) p ON p.set_id = s.seq
 
-        LEFT JOIN t_product p 
-            ON p.seq = tc.product_id
-        
         WHERE 1=1
-        
         <if test="seq != null">
             AND s.seq = #{seq}
         </if>
-        GROUP BY s.seq
-        ORDER BY s.seq
+
+        ORDER BY s.seq;
     </select>
 
     <delete id="deleteProduct">
