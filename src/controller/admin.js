@@ -68,6 +68,44 @@ const login = async (req, res) => {
   }
 };
 
+const register = async (req, res) => {
+  let requestData = new RequestData(req);
+  let responseData = new ResponseData(requestData);
+
+  try {
+    const fieldList = [
+      DB_FIELD_NAME.EMAIL,
+      DB_FIELD_NAME.NAME,
+      DB_FIELD_NAME.PHONE,
+      DB_FIELD_NAME.PASSWORD,
+    ];
+    if (!requestData.hasAllMandatoryFields(fieldList)) {
+      return responseData.setResponseCode(RESPONSE_CODE.REQUIRED_FIELD);
+    }
+    await requestData.start(true);
+
+    let userInfo = await AdminModel.getAdminByEmail(
+      requestData,
+      requestData.getBodyValue(DB_FIELD_NAME.EMAIL),
+    );
+
+    if (userInfo) {
+      return responseData.setResponseCode(RESPONSE_CODE.ID_DUPLICATE);
+    }
+
+    await AdminModel.addNewAdmin(requestData);
+  } catch (e) {
+    console.log(e, "====");
+
+    Logger.error(e.stack);
+    await requestData.error();
+    responseData.setResponseCode(RESPONSE_CODE.CONTACT_ADMIN);
+  } finally {
+    await requestData.end(responseData.isSuccess());
+    res.send(responseData);
+  }
+};
+
 const addSet = async (req, res) => {
   let requestData = new RequestData(req);
   let responseData = new ResponseData(requestData);
@@ -102,8 +140,6 @@ const addSet = async (req, res) => {
     requestData.setBodyValue(DB_FIELD_NAME.SET_ID, result);
     await ProductModel.addConnections(requestData);
   } catch (e) {
-    console.log(e);
-
     Logger.error(e.stack);
     await requestData.error();
     responseData.setResponseCode(RESPONSE_CODE.CONTACT_ADMIN);
@@ -145,6 +181,8 @@ const addProduct = async (req, res) => {
 
     await ProductModel.addProduct(requestData);
   } catch (e) {
+    console.log(e, "====err");
+
     Logger.error(e.stack);
     await requestData.error();
     responseData.setResponseCode(RESPONSE_CODE.CONTACT_ADMIN);
@@ -328,4 +366,5 @@ module.exports = {
   deleteCategory,
   deleteBranch,
   addBanner,
+  register,
 };

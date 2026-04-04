@@ -4,7 +4,6 @@
     <insert id="insertProduct">
         INSERT INTO t_product
         ( name
-        , set_id
         , file
         , ingredients
         , price
@@ -14,7 +13,6 @@
         )
         VALUES
         ( #{name}
-        , #{set_id}
         , #{file}
         , #{ingredients}
         , #{price}
@@ -55,7 +53,6 @@
         SELECT 
             p.seq,
             p.name,
-            p.set_id,
             p.file,
             p.price,
             p.ingredients,

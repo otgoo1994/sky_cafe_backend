@@ -159,6 +159,8 @@ const getBranchLocations = async (req, res) => {
 
     responseData.setDataValue(RESPONSE_FIELD.DATA, branches);
   } catch (e) {
+    console.log(e, "===err");
+
     Logger.error(e.stack);
     await requestData.error();
     responseData.setResponseCode(RESPONSE_CODE.CONTACT_ADMIN);

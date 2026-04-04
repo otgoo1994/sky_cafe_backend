@@ -38,4 +38,23 @@
         )
     </insert>
 
+    <insert id="insertAdmin">
+        INSERT INTO t_admin
+        ( name
+        , email
+        , phone
+        , profile
+        , password
+        , salt
+        )
+        VALUES
+        ( #{name}
+        , #{email}
+        , #{phone}
+        , #{profile}
+        , #{password}
+        , #{salt}
+        )
+    </insert>
+
 </mapper>

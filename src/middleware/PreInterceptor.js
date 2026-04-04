@@ -16,6 +16,7 @@ const PreInterceptor = async (req, res, next) => {
   if (
     req.originalUrl.startsWith("/admin/login") ||
     req.originalUrl.startsWith("/user/login") ||
+    req.originalUrl.startsWith("/admin/register") ||
     req.originalUrl.startsWith("/common/")
   ) {
     return next();

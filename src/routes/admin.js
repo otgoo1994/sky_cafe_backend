@@ -5,6 +5,7 @@ const controller = require("../controller/admin");
 const fileUpload = require("../middleware/FileUpload");
 
 router.post("/login", controller.login);
+router.post("/register", controller.register);
 router.post("/product", fileUpload.uploadSingle(), controller.addProduct);
 router.post("/set", fileUpload.uploadSingle(), controller.addSet);
 router.post("/branch", fileUpload.uploadSingle(), controller.addBranch);
