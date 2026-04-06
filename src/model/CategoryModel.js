@@ -21,6 +21,22 @@ const addCategory = async (requestData) => {
   }
 };
 
+const updateCategory = async (requestData) => {
+  try {
+    const params = {
+      [DB_FIELD_NAME.SEQ]: requestData.getBodyValue(DB_FIELD_NAME.SEQ),
+      [DB_FIELD_NAME.NAME]: requestData.getBodyValue(DB_FIELD_NAME.NAME),
+    };
+    const connection = requestData.getConnection();
+    const queryString = Query(NAMESPACE.CATEGORY, "updateCategory", params);
+    const [dataSet] = await connection.query(queryString);
+    return dataSet[DB_RESULT.ROW_FIRST];
+  } catch (e) {
+    Logger.error(e.stack);
+    throw e;
+  }
+};
+
 const getCategory = async (requestData) => {
   try {
     const params = {
@@ -61,4 +77,5 @@ module.exports = {
   addCategory,
   getCategory,
   deleteCategory,
+  updateCategory,
 };

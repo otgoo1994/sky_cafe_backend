@@ -6,7 +6,7 @@ const Logger = getLogger({ title: "common controller" });
 const RequestData = require("../common/RequestData");
 const ResponseData = require("../common/ResponseData");
 const { RESPONSE_CODE, RESPONSE_FIELD } = require("../common/ResponseConst");
-
+const fsSync = require("fs");
 const fileUpload = require("../middleware/FileUpload");
 const baseDir = path.resolve(process.env.UPLOAD_DIR) + "/";
 
@@ -61,6 +61,13 @@ const download = async (req, res) => {
   try {
     if (file.length > 0) {
       if (file[0].file_name) {
+        console.log(file[0].file_name);
+
+        const filePath = path.join(process.env.UPLOAD_DIR, file[0].file_name);
+        if (!fsSync.existsSync(filePath)) {
+          return responseData.setResponseCode(RESPONSE_CODE.NO_DATA);
+        }
+
         const rs = fs.createReadStream(directoryPath + file[0].file_name);
         res.setHeader(
           "Content-Disposition",

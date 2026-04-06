@@ -30,4 +30,12 @@
         WHERE seq = #{seq}
     </delete>
 
+    <update id="updateCategory">
+        UPDATE t_category
+        <set>
+              name=#{name}
+        </set>
+        WHERE seq = #{seq}
+    </update>
+
 </mapper>

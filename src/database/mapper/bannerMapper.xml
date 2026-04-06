@@ -36,4 +36,15 @@
         WHERE seq = #{seq}
     </delete>
 
+    <update id="updateBanner">
+        UPDATE t_banner
+        <set>
+              title=#{title}
+            , theme=#{theme}
+            , description=#{description}
+            <if test="file != null">, file=#{file}</if>
+        </set>
+        WHERE seq = #{seq}
+    </update>
+
 </mapper>

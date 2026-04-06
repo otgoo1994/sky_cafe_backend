@@ -41,6 +41,31 @@
         )
     </insert>
 
+    <update id="updateProduct">
+        UPDATE t_product
+        <set>
+              name=#{name}
+            , ingredients=#{ingredients}
+            , price=#{price}
+            , description=#{description}
+            , category_id=#{category_id}
+            <if test="file != null">, file=#{file}</if>
+        </set>
+        WHERE seq = #{seq}
+    </update>
+
+    <update id="updateSetProduct">
+        UPDATE t_set
+        <set>
+              name=#{name}
+            , price=#{price}
+            , description=#{description}
+            , category_id=#{category_id}
+            <if test="file != null">, file=#{file}</if>
+        </set>
+        WHERE seq = #{seq}
+    </update>
+
     <insert id="insertConnections">
         INSERT INTO t_connections
         (set_id, product_id)
@@ -49,6 +74,12 @@
             (#{set_id}, #{productId})
         </foreach>
     </insert>
+
+    <delete id="deleteSetProductFromConnections">
+        DELETE FROM t_connections
+        WHERE set_id = #{seq}
+    </delete>
+
     <select id="getProduct">
         SELECT 
             p.seq,
@@ -108,6 +139,16 @@
 
     <delete id="deleteProduct">
         DELETE FROM t_product
+        WHERE seq = #{seq}
+    </delete>
+
+    <delete id="deleteProductFromConnections">
+        DELETE FROM t_connections
+        WHERE product_id = #{seq}
+    </delete>
+
+    <delete id="deleteSetProduct">
+        DELETE FROM t_set
         WHERE seq = #{seq}
     </delete>
 

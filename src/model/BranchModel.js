@@ -40,6 +40,42 @@ const addBranch = async (requestData) => {
   }
 };
 
+const updateBranch = async (requestData) => {
+  try {
+    const params = {
+      [DB_FIELD_NAME.SEQ]: requestData.getBodyValue(DB_FIELD_NAME.SEQ),
+      [DB_FIELD_NAME.NAME]: requestData.getBodyValue(DB_FIELD_NAME.NAME),
+      [DB_FIELD_NAME.ADDRESS]: requestData.getBodyValue(DB_FIELD_NAME.ADDRESS),
+      [DB_FIELD_NAME.FILE]: requestData.getBodyValue(DB_FIELD_NAME.FILE_SEQ)
+        ? requestData.getBodyValue(DB_FIELD_NAME.FILE_SEQ)
+        : null,
+      [DB_FIELD_NAME.FIRST_DAY_OF_WORK]: requestData.getBodyValue(
+        DB_FIELD_NAME.FIRST_DAY_OF_WORK,
+      ),
+      [DB_FIELD_NAME.LAST_DAY_OF_WORK]: requestData.getBodyValue(
+        DB_FIELD_NAME.LAST_DAY_OF_WORK,
+      ),
+      [DB_FIELD_NAME.START_WORK_TIME]: requestData.getBodyValue(
+        DB_FIELD_NAME.START_WORK_TIME,
+      ),
+      [DB_FIELD_NAME.END_WORK_TIME]: requestData.getBodyValue(
+        DB_FIELD_NAME.END_WORK_TIME,
+      ),
+      [DB_FIELD_NAME.PHONE]: requestData.getBodyValue(DB_FIELD_NAME.PHONE),
+      [DB_FIELD_NAME.LINK]: requestData.getBodyValue(DB_FIELD_NAME.LINK),
+    };
+
+    const connection = requestData.getConnection();
+    const queryString = Query(NAMESPACE.BRANCH, "updateBranch", params);
+
+    const [dataSet] = await connection.query(queryString);
+    return dataSet[DB_RESULT.ROW_FIRST];
+  } catch (e) {
+    Logger.error(e.stack);
+    throw e;
+  }
+};
+
 const getBranch = async (requestData) => {
   try {
     const params = {
@@ -79,4 +115,5 @@ module.exports = {
   addBranch,
   getBranch,
   deleteBranch,
+  updateBranch,
 };

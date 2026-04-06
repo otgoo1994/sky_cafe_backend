@@ -10,8 +10,6 @@ const addProduct = async (requestData) => {
   try {
     const params = {
       [DB_FIELD_NAME.NAME]: requestData.getBodyValue(DB_FIELD_NAME.NAME),
-      [DB_FIELD_NAME.SET_ID]:
-        requestData.getBodyValue(DB_FIELD_NAME.SET_ID) ?? null,
       [DB_FIELD_NAME.FILE]: requestData.getBodyValue(DB_FIELD_NAME.FILE_SEQ),
       [DB_FIELD_NAME.INGREDIENTS]: requestData.getBodyValue(
         DB_FIELD_NAME.INGREDIENTS,
@@ -27,6 +25,67 @@ const addProduct = async (requestData) => {
     const connection = requestData.getConnection();
     const queryString = Query(NAMESPACE.PRODUCT, "insertProduct", params);
     const [dataSet] = await connection.query(queryString);
+    return dataSet[DB_RESULT.ROW_FIRST];
+  } catch (e) {
+    Logger.error(e.stack);
+    throw e;
+  }
+};
+
+const updateProduct = async (requestData) => {
+  try {
+    const params = {
+      [DB_FIELD_NAME.SEQ]: requestData.getBodyValue(DB_FIELD_NAME.SEQ),
+      [DB_FIELD_NAME.NAME]: requestData.getBodyValue(DB_FIELD_NAME.NAME),
+      [DB_FIELD_NAME.FILE]: requestData.getBodyValue(DB_FIELD_NAME.FILE_SEQ)
+        ? requestData.getBodyValue(DB_FIELD_NAME.FILE_SEQ)
+        : null,
+      [DB_FIELD_NAME.INGREDIENTS]: requestData.getBodyValue(
+        DB_FIELD_NAME.INGREDIENTS,
+      ),
+      [DB_FIELD_NAME.PRICE]: requestData.getBodyValue(DB_FIELD_NAME.PRICE),
+      [DB_FIELD_NAME.DESCRIPTION]: requestData.getBodyValue(
+        DB_FIELD_NAME.DESCRIPTION,
+      ),
+      [DB_FIELD_NAME.CATEGORY_ID]: requestData.getBodyValue(
+        DB_FIELD_NAME.CATEGORY_ID,
+      ),
+    };
+    const connection = requestData.getConnection();
+    const queryString = Query(NAMESPACE.PRODUCT, "updateProduct", params);
+    const [dataSet] = await connection.query(queryString);
+    return dataSet[DB_RESULT.ROW_FIRST];
+  } catch (e) {
+    Logger.error(e.stack);
+    throw e;
+  }
+};
+
+const updateSetProduct = async (requestData) => {
+  try {
+    const params = {
+      [DB_FIELD_NAME.SEQ]: requestData.getBodyValue(DB_FIELD_NAME.SEQ),
+      [DB_FIELD_NAME.NAME]: requestData.getBodyValue(DB_FIELD_NAME.NAME),
+      [DB_FIELD_NAME.FILE]: requestData.getBodyValue(DB_FIELD_NAME.FILE_SEQ)
+        ? requestData.getBodyValue(DB_FIELD_NAME.FILE_SEQ)
+        : null,
+      [DB_FIELD_NAME.PRICE]: requestData.getBodyValue(DB_FIELD_NAME.PRICE),
+      [DB_FIELD_NAME.DESCRIPTION]: requestData.getBodyValue(
+        DB_FIELD_NAME.DESCRIPTION,
+      ),
+      [DB_FIELD_NAME.CATEGORY_ID]: requestData.getBodyValue(
+        DB_FIELD_NAME.CATEGORY_ID,
+      ),
+    };
+    const connection = requestData.getConnection();
+    const queryString = Query(NAMESPACE.PRODUCT, "updateSetProduct", params);
+    const querySubString = Query(
+      NAMESPACE.PRODUCT,
+      "deleteSetProductFromConnections",
+      params,
+    );
+    const [dataSet] = await connection.query(queryString);
+    const [dataSubSet] = await connection.query(querySubString);
     return dataSet[DB_RESULT.ROW_FIRST];
   } catch (e) {
     Logger.error(e.stack);
@@ -117,10 +176,60 @@ const getSetProducts = async (requestData) => {
   }
 };
 
+const deleteProduct = async (requestData) => {
+  try {
+    const params = {
+      [DB_FIELD_NAME.SEQ]: requestData.getBodyValue(DB_FIELD_NAME.SEQ),
+    };
+
+    const connection = requestData.getConnection();
+    const queryString = Query(NAMESPACE.PRODUCT, "deleteProduct", params);
+    const subQueryString = Query(
+      NAMESPACE.PRODUCT,
+      "deleteProductFromConnections",
+      params,
+    );
+
+    const [dataSubSet] = await connection.query(subQueryString);
+    const [dataSet] = await connection.query(queryString);
+    return dataSet;
+  } catch (e) {
+    Logger.error(e.stack);
+    throw e;
+  }
+};
+
+const deleteSetProduct = async (requestData) => {
+  try {
+    const params = {
+      [DB_FIELD_NAME.SEQ]: requestData.getBodyValue(DB_FIELD_NAME.SEQ),
+    };
+
+    const connection = requestData.getConnection();
+    const queryString = Query(NAMESPACE.PRODUCT, "deleteSetProduct", params);
+    const subQueryString = Query(
+      NAMESPACE.PRODUCT,
+      "deleteProductFromConnections",
+      params,
+    );
+
+    const [dataSubSet] = await connection.query(subQueryString);
+    const [dataSet] = await connection.query(queryString);
+    return dataSet;
+  } catch (e) {
+    Logger.error(e.stack);
+    throw e;
+  }
+};
+
 module.exports = {
   addProduct,
   addSet,
   getProduct,
   getSetProducts,
   addConnections,
+  deleteProduct,
+  deleteSetProduct,
+  updateProduct,
+  updateSetProduct,
 };

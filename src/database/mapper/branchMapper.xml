@@ -26,6 +26,22 @@
         )
     </insert>
 
+    <update id="updateBranch">
+        UPDATE t_branches
+        <set>
+              name=#{name}
+            , address=#{address}
+            , first_day_of_work=#{first_day_of_work}
+            , last_day_of_work=#{last_day_of_work}
+            , start_work_time=#{start_work_time}
+            , end_work_time=#{end_work_time}
+            , phone=#{phone}
+            , link=#{link}
+            <if test="file != null">, file=#{file}</if>
+        </set>
+        WHERE seq = #{seq}
+    </update>
+
     <select id="getBranches">
         SELECT 
             b.seq,

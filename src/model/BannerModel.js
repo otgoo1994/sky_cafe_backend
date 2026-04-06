@@ -28,6 +28,31 @@ const addBanner = async (requestData) => {
   }
 };
 
+const updateBanner = async (requestData) => {
+  try {
+    const params = {
+      [DB_FIELD_NAME.SEQ]: requestData.getBodyValue(DB_FIELD_NAME.SEQ),
+      [DB_FIELD_NAME.TITLE]: requestData.getBodyValue(DB_FIELD_NAME.TITLE),
+      [DB_FIELD_NAME.DESCRIPTION]: requestData.getBodyValue(
+        DB_FIELD_NAME.DESCRIPTION,
+      ),
+      [DB_FIELD_NAME.FILE]: requestData.getBodyValue(DB_FIELD_NAME.FILE_SEQ)
+        ? requestData.getBodyValue(DB_FIELD_NAME.FILE_SEQ)
+        : null,
+      [DB_FIELD_NAME.THEME]: requestData.getBodyValue(DB_FIELD_NAME.THEME),
+    };
+
+    const connection = requestData.getConnection();
+    const queryString = Query(NAMESPACE.BANNER, "updateBanner", params);
+
+    const [dataSet] = await connection.query(queryString);
+    return dataSet[DB_RESULT.ROW_FIRST];
+  } catch (e) {
+    Logger.error(e.stack);
+    throw e;
+  }
+};
+
 const getBanner = async (requestData) => {
   try {
     const params = {
@@ -67,4 +92,5 @@ module.exports = {
   addBanner,
   getBanner,
   deleteBanner,
+  updateBanner,
 };
